@@ -1,29 +1,27 @@
-# Welcome to your Lovable project
+# Student Hub — Semi-Pixel RPG Edition
 
-This project was built with [Lovable](https://lovable.dev).
+Imported from the supplied Student-Hub-main archive. Feature, service, model, and Dexie modules are retained; routing and browser initialization are adapted to the Lovable TanStack Start host. The original GitHub Pages workflow is not the deployment target of this project.
 
-## Build with Lovable
+## Local data
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+All academic records, file bytes, preferences, XP and companions stay in the browser's `student-hub` IndexedDB database. No Cloud database, account system, or external OCR is used. Data belongs to its browser and website origin: a ZIP of source code does not include records from the original deployed site's IndexedDB.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+To transfer existing data, open the original website → Settings → Export backup (JSON). Open this website → Settings → Import backup → Pulihkan data. Backups include uploaded files and profile pictures. Restore replaces this origin's current data; keep a backup before restoring. Legacy profiles receive RPG defaults without clearing records.
+
+## Updates
+
+- Shared semi-pixel components, light/dark themes, four selectable companions and HUD.
+- Completing normal/low quests earns 25 XP; high priority earns 50 XP. Each 200 XP gains a level. Reopening reverses the actual recorded award; legacy completed records never deduct unearned XP.
+- Daily completion streak follows the selected profile timezone.
+- Schedule import accepts file or pasted CSV, validates rows, creates missing subjects case-insensitively, and imports in a single transaction. Overlaps reject the whole import to retain the existing scheduling rule.
+- Original schedules, subjects, assignments, files/folders, reminders, analytics, settings and JSON backup workflows are preserved.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+`bun install`, then `bun run dev`. The supported host handles production builds.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Tests
 
-## Built with
+`bunx vitest run src/test/student-rules.test.ts src/test/app-routing.test.tsx --maxWorkers=2`
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Manual browser verification covered schedule import, assignment completion/reversal and refresh persistence, Dashboard completion, detail routes, file upload, reminder creation, backup export/restore including file bytes, light/dark themes, and desktop/mobile layouts. Existing user records and production domain cutover remain pending until the original site's backup is supplied/restored and the project is published.

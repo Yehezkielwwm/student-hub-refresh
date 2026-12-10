@@ -1,0 +1,20 @@
+import { useMemo, useRef, useState } from 'react'
+import { Download, FileUp, ClipboardPaste, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Modal } from '@/components/ui/Modal'
+import { Button } from '@/components/ui/StudentButton'
+import { parseScheduleCsv, SCHEDULE_TEMPLATE } from '@/lib/schedule-csv'
+import { importScheduleFromCsv } from '@/services/schedule'
+import { toast } from '@/stores/toast-store'
+export function ScheduleImportModal({ onClose }: { onClose: () => void }) {
+ const [mode,setMode] = useState<'file'|'text'>('file'), [text,setText]=useState(''), [saving,setSaving]=useState(false), [error,setError]=useState('')
+ const fileRef = useRef<HTMLInputElement>(null)
+ const parsed = useMemo(() => parseScheduleCsv(text),[text])
+ async function save() { setSaving(true);setError('');try { const result = await importScheduleFromCsv(text);toast.success(`${result.schedules} jadwal berhasil diimport`,`${result.subjects} mata pelajaran baru`);onClose() } catch(e) { setError(e instanceof Error ? e.message : 'Import gagal.') } finally { setSaving(false) } }
+ function download() { const url=URL.createObjectURL(new Blob([SCHEDULE_TEMPLATE],{type:'text/csv'})); const a=document.createElement('a');a.href=url;a.download='template_jadwal.csv';a.click();setTimeout(() => URL.revokeObjectURL(url),1000) }
+ return <Modal open onClose={onClose} title="Import jadwal CSV" size="lg" footer={<><Button variant="secondary" onClick={onClose} disabled={saving}>Batal</Button><Button icon={<FileUp className="h-4 w-4" />} loading={saving} disabled={!parsed.rows.length || !!parsed.error || parsed.rows.some(r=>r.error)} onClick={() => void save()}>Import Sekarang</Button></>}>
+  <div className="flex flex-wrap justify-between gap-3"><div className="flex gap-2" role="tablist" aria-label="Sumber CSV"><Button role="tab" aria-selected={mode==='file'} variant={mode==='file'?'primary':'secondary'} icon={<FileUp className="h-4 w-4" />} onClick={()=>setMode('file')}>Upload file</Button><Button role="tab" aria-selected={mode==='text'} variant={mode==='text'?'primary':'secondary'} icon={<ClipboardPaste className="h-4 w-4" />} onClick={()=>setMode('text')}>Paste teks</Button></div><Button variant="ghost" size="sm" icon={<Download className="h-4 w-4" />} onClick={download}>Template CSV</Button></div>
+  {mode==='file' ? <div className="my-5 border-2 border-dashed border-border p-6 text-center"><input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={async e => { const f=e.target.files?.[0];if(f) { if(!f.name.toLowerCase().endsWith('.csv')) { setError('Pilih file .csv.');return }setText(await f.text());setError('') } }} /><Button variant="secondary" icon={<FileUp className="h-4 w-4" />} onClick={()=>fileRef.current?.click()}>Pilih file .csv</Button></div> : <label className="my-5 block text-xs font-semibold text-ink">Teks CSV<textarea aria-label="Teks CSV" className="mt-2 min-h-40 w-full bg-surface p-3 font-mono text-xs" value={text} placeholder="day,start_time,end_time,subject,room" onChange={e=>{setText(e.target.value);setError('')}} /></label>}
+  {(error || (text && parsed.error)) ? <p role="alert" className="my-3 text-sm text-danger">{error || parsed.error}</p> : null}
+  {parsed.rows.length>0 ? <><h3 className="pixel-font mb-3 text-xs text-ink">Preview · {parsed.rows.filter(r=>!r.error).length} siap import</h3><div className="max-h-64 overflow-auto border-2 border-border"><table className="w-full text-left text-xs"><thead className="bg-surface-2"><tr>{['Hari','Jam','Mata pelajaran','Ruang','Status'].map(h=><th className="p-2" key={h}>{h}</th>)}</tr></thead><tbody>{parsed.rows.map(r=><tr key={r.line} className="border-t border-border"><td className="p-2">{r.day}</td><td className="whitespace-nowrap p-2">{r.startTime}–{r.endTime}</td><td className="p-2">{r.subject}</td><td className="p-2">{r.room || '—'}</td><td className={r.error?'p-2 text-danger':'p-2 text-success'}>{r.error ? <><AlertCircle className="inline h-3 w-3" /> {r.error}</> : <><CheckCircle2 className="inline h-3 w-3" /> Siap</>}</td></tr>)}</tbody></table></div></> : null}
+ </Modal>
+}

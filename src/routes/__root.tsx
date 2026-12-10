@@ -7,11 +7,14 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  ClientOnly,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, lazy, Suspense, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+
+const BrowserApp = lazy(() => import("@/app/BrowserApp"));
 
 function NotFoundComponent() {
   return (
@@ -81,20 +84,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Student Hub" },
+      { name: "description", content: "Student Hub — quest, jadwal, dan produktivitas belajar lokal." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Student Hub" },
+      { property: "og:description", content: "Student Hub — quest, jadwal, dan produktivitas belajar lokal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -106,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <HeadContent />
       </head>
@@ -123,8 +127,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {/* Required: nested routes render here. Removing <ClientOnly fallback={<div className="min-h-screen bg-bg" />}><Suspense fallback={<div className="min-h-screen bg-bg" />}><BrowserApp /></Suspense></ClientOnly> breaks all child routes. */}
+      <ClientOnly fallback={<div className="min-h-screen bg-bg" />}><Suspense fallback={<div className="min-h-screen bg-bg" />}><BrowserApp /></Suspense></ClientOnly>
     </QueryClientProvider>
   );
 }

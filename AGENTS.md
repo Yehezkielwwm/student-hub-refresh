@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Keep the imported feature/service/Dexie structure and use TanStack file routes instead of the source router, so existing workflows run on the supported host.
+- Initialize browser-only providers and IndexedDB behind hydration; preserve database name and backup format for compatibility.
+- Prefix imported UI filenames with Student when they collide by casing with the host kit; keep their exported APIs to avoid feature rewrites.
+- Source optional fields explicitly permit undefined because legacy writes intentionally clear values; retain strict host compiler settings.
